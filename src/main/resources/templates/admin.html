@@ -1,0 +1,125 @@
+ <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - File Manager</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .table th {
+            background-color: #343a40;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        .preview-img {
+            max-height: 50px;
+            max-width: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="container mt-5">
+
+    <h2 class="mb-4">📤 Admin - Upload/Delete Notes</h2>
+
+    <!-- Upload Form -->
+    <form th:action="@{/admin/upload}" method="post" enctype="multipart/form-data" class="mb-4" onsubmit="showSpinner()">
+        <div class="mb-3">
+            <input type="file" name="file" class="form-control" required>
+        </div>
+
+        <div class="col-md-12 text-center mt-3" id="uploadSpinner" style="display: none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Uploading...</span>
+            </div>
+            <p class="text-muted mt-2">Uploading... Please wait.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Upload</button>
+        <a href="/" class="btn btn-secondary">User View</a>
+    </form>
+
+    <!-- File Table -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>File Name</th>
+                <th>Type</th>
+                <th>Preview</th>
+                <th>Download</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="file : ${files}">
+                <td th:text="${file.id}">1</td>
+                <td th:text="${file.fileName}">filename.pdf</td>
+                <td th:text="${file.fileType}">application/pdf</td>
+
+                <!-- Preview only for images -->
+                <td>
+                    <img th:if="${file.fileType.startsWith('image/')}" th:src="${file.filePath}" class="preview-img" alt="Image Preview">
+                    <span th:if="${!file.fileType.startsWith('image/')}" class="text-muted">-</span>
+                </td>
+
+                <td>
+                    <a th:href="${file.filePath}" class="btn btn-success btn-sm" target="_blank">Download</a>
+                </td>
+
+                <td>
+                
+             <!--    <form th:action="@{/admin/delete/{id}(id=${file.id})}" method="post"
+                          onsubmit="return confirm('Are you sure you want to delete this file?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                     -->  
+                    
+                    <form th:action="@{'/admin/delete/' + ${file.id}}" method="post">
+    <input type="hidden" name="_method" value="delete"/>
+    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+</form>
+                    
+                    
+                    
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Spinner + Bootstrap Script -->
+    <script>
+        function showSpinner() {
+            document.getElementById("uploadSpinner").style.display = "block";
+            document.querySelector("button[type='submit']").disabled = true;
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+ 
